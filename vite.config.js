@@ -1,29 +1,31 @@
+// Local static build for leadhydraulic.com.
+// site/ holds the 400 generated HTML pages (en + ru/ ar/ es/); site/public holds
+// assets/, robots.txt, sitemap.xml and favicon.ico, copied verbatim into dist/.
+// The page list is discovered from disk, so no generator scripts or remote
+// release download are needed.
 import { defineConfig } from 'vite';
-import { resolve } from 'node:path';
-import { products } from './scripts/products.mjs';
-import { newsItems } from './scripts/news.mjs';
+import { resolve, relative } from 'node:path';
+import { readdirSync, statSync } from 'node:fs';
 
-const pages = {
-  home: 'index.html',
-  products: 'products/index.html',
-  door: 'door-panel-embossing-machine/index.html',
-  about: 'about/index.html',
-  contact: 'contact/index.html',
-  qa: 'qa/index.html',
-  news: 'news/index.html',
-  ...Object.fromEntries(newsItems.map(x => [x.slug, `news/${x.slug}/index.html`])),
-  ...Object.fromEntries(products.map(p => [p.slug, `products/${p.slug}/index.html`]))
-};
-
-const localizedPages = Object.fromEntries(['ru','ar','es'].flatMap(locale =>
-  Object.entries(pages).map(([name,path]) => [`${locale}-${name}`,`${locale}/${path}`])
-));
-const allPages = {...pages,...localizedPages};
+const root = resolve(process.cwd(), 'site');
+function htmlFiles(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    if (name === 'public') return [];
+    const p = resolve(dir, name);
+    return statSync(p).isDirectory() ? htmlFiles(p) : name.endsWith('.html') ? [p] : [];
+  });
+}
+const input = Object.fromEntries(
+  htmlFiles(root).map((p) => [relative(root, p).replace(/(\/index)?\.html$/, ''), p])
+);
 
 export default defineConfig({
+  root: 'site',
+  publicDir: 'public',
+  appType: 'mpa',
   build: {
-    rollupOptions: {
-      input: Object.fromEntries(Object.entries(allPages).map(([name, path]) => [name, resolve(process.cwd(), path)]))
-    }
+    outDir: '../dist',
+    emptyOutDir: true,
+    rollupOptions: { input }
   }
 });

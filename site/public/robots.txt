@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://leadhydraulic.com/sitemap.xml

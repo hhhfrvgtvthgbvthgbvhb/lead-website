@@ -4,11 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "node scripts/generate.mjs",
-    "localize": "python scripts/translate_site.py",
-    "dev": "npm run generate && npm run localize && vite",
-    "build": "npm run generate && npm run localize && vite build",
-    "build:vercel": "node scripts/fetch-release.mjs && vite build",
+    "dev": "vite",
+    "build": "vite build",
+    "build:vercel": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
